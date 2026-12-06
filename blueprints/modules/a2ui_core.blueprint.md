@@ -1521,6 +1521,7 @@ class DataModel {
 7.  **Null Write to an Absent Value**: If reading the path already yields nothing, writing `null` or `undefined` there is a no-op: no parents are created, no key is added, and no notification fires. The test is on the value at the full path, not on whether its parent exists, so a `null` write to a missing key under an existing object is also a no-op. Auto-vivifying parents only to delete the leaf leaves behind empty containers the payload never asked for. When the path does resolve to a value, a `null` write is an ordinary removal and follows rule 6.
 8.  **Root Replacement**: `set('/', null)` resets the document to an empty object `{}`, never to null. A null root makes every later read return null, which reads as data loss rather than a reset.
 9.  **Value Ownership**: The data model owns what it stores. Implementations deep-copy on construction and on every `set`, so a caller mutating a payload object afterwards cannot reach into committed state. Storing the caller's reference makes reactivity depend on whether the caller happened to reuse an object.
+10. **Maximum List Index**: Reject any array index greater than `10000` in `set` with `A2uiDataError` (after rule 7 skips absent `null` or `undefined` writes). This bounds memory allocation in dense lists and serialized JSON size in sparse arrays.
 
 **Type Coercion Standards**:
 
